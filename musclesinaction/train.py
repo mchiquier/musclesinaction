@@ -44,6 +44,8 @@ def _train_one_epoch(args, train_pipeline, phase, epoch, optimizer,
         total_step_base = total_step_base + len(train_data_loader)
     start_time = time.time()
     num_exceptions = 0
+    validation_sum = 0.
+    validation_count = 0
     if phase == 'train':
         data_loader = train_data_loader
     elif phase == 'evalood':
@@ -72,6 +74,10 @@ def _train_one_epoch(args, train_pipeline, phase, epoch, optimizer,
         loss_retval = train_pipeline[1].process_entire_batch(
             data_retval, model_retval, loss_retval, ignoremovie, cur_step, total_step)
         total_loss = loss_retval['total']
+        if phase != 'train':
+            batch_size = data_retval['emg_values'].shape[0]
+            validation_sum += total_loss.detach() * batch_size
+            validation_count += batch_size
         #print(total_loss)
 
 
@@ -103,6 +109,11 @@ def _train_one_epoch(args, train_pipeline, phase, epoch, optimizer,
 
     if phase == 'train':
         lr_scheduler.step()
+    else:
+        if not validation_count:
+            raise ValueError('No validation samples were processed')
+        # Checkpoint selection should reflect the full validation epoch.
+        loss_retval['total'] = validation_sum / validation_count
     return loss_retval
     
 
