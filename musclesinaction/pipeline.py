@@ -186,17 +186,17 @@ class MyTrainPipeline(torch.nn.Module):
                     #pdb.set_trace()
                     model_retval['emg_output'] = emg_output[:,:,:]  
                     model_retval['emg_output_wrong_condition'] = emg_output_wrong_condition[:,:,:]   
-                    bad_cond_loss = self.mse(emg_output_wrong_condition, (emggroundtruth).type(torch.cuda.FloatTensor))
-                    total_loss = self.mse(emg_output, (emggroundtruth).type(torch.cuda.FloatTensor))
+                    bad_cond_loss = self.mse(emg_output_wrong_condition, emggroundtruth.float())
+                    total_loss = self.mse(emg_output, emggroundtruth.float())
                 else:
                     model_retval['emg_output'] = emg_output[:,:,:]  
                     model_retval['emg_output_wrong_condition'] = emg_output_wrong_condition[:,:,:]   
-                    bad_cond_loss = self.mse(emg_output_wrong_condition, (emggroundtruth).type(torch.cuda.FloatTensor))
-                    total_loss = self.mse(emg_output, (emggroundtruth).type(torch.cuda.FloatTensor))
+                    bad_cond_loss = self.mse(emg_output_wrong_condition, emggroundtruth.float())
+                    total_loss = self.mse(emg_output, emggroundtruth.float())
             else:
                 #pdb.set_trace()
-                total_loss = self.mse(pose_pred, (skeleton[:,:,:]).type(torch.cuda.FloatTensor))
-                bad_cond_loss = self.mse(pose_pred_wrong_condition, (skeleton[:,:,:]).type(torch.cuda.FloatTensor))
+                total_loss = self.mse(pose_pred, skeleton.float())
+                bad_cond_loss = self.mse(pose_pred_wrong_condition, skeleton.float())
                 model_retval['pose_output'] = pose_pred
                 model_retval['pose_output_wrong_condition'] = pose_pred_wrong_condition
         

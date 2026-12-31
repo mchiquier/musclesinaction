@@ -116,11 +116,8 @@ class TransformerEnc(nn.Module):
         #newcond = torch.unsqueeze(cond,dim=1).repeat(1,30,2).type(torch.cuda.FloatTensor)
         #pdb.set_trace()
         src = self.positional_encoder(srcorig)
-        condition=torch.ones(src.shape[0],src.shape[1],2).to(self.device)
-        #condition = self.embedding(condval)
-        #condition = condition.repeat(1,30,1)
-        condition = condition*condval.reshape(condval.shape[0],1,1)
-        srccat = torch.cat([src,condition.type(torch.cuda.FloatTensor)],dim=2)
+        condition = condval.to(src).reshape(condval.shape[0], 1, 1)
+        srccat = torch.cat([src, condition.expand(-1, src.shape[1], 2)], dim=2)
         #newsrc = torch.cat([src,newcond],dim=2)
         
         # We could use the parameter batch_first=True, but our KDL version doesn't support it yet, so we permute
