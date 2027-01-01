@@ -2,6 +2,8 @@
 Data loading and processing logic.
 '''
 
+from pathlib import Path
+
 import numpy as np
 import random
 import musclesinaction.utils.augs as augs
@@ -190,7 +192,9 @@ class MyMuscleDataset(torch.utils.data.Dataset):
         betas = np.load(filepath + "/betas.npy")
         verts = np.load(filepath + "/verts.npy")
             
-        person = filepath.split("/")[2]
+        # Split entries end in SubjectN/exercise/clip, regardless of the dataset root.
+        clip = Path(filepath)
+        person = clip.parent.parent.name
 
         if person == 'Subject0':
             themax = np.array([226.0,159.0,283.0,233.0,406.0,139.0,276.0,235.0])
@@ -274,6 +278,6 @@ class MyMuscleDataset(torch.utils.data.Dataset):
                   '2dskeletonsmpl': twodskeletonsmpl,
                   '2dskeleton': twod_joints[:,:25,:],
                   '3dskeleton': threed_joints[:,:25,:],
-                  'indexpath': filepath.split("/")[-1]}
+                  'indexpath': clip.name}
         return result
 
