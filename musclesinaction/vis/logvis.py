@@ -2,8 +2,9 @@
 Logging and visualization logic.
 '''
 
+from functools import cached_property
+
 import musclesinaction.vis.logvisgen as logvisgen
-from musclesinaction.vis.renderer import Renderer
 
 import pdb
 import csv
@@ -19,9 +20,6 @@ import cv2
 import subprocess
 import time
 import multiprocessing as mp
-from smplx import SMPL as _SMPL
-from smplx.utils import ModelOutput, SMPLOutput
-from smplx.lbs import vertices2joints
 
 # This script is the extended version of https://github.com/nkolot/SPIN/blob/master/smplify/losses.py to deal with
 # sequences inputs.
@@ -41,8 +39,14 @@ class MyLogger(logvisgen.Logger):
         self.classif = args.classif
         self.args = args
         self.argstwo = argstwo
-        self.renderer = Renderer(resolution=(1080, 1920), orig_img=True, wireframe=False)
         super().__init__(args.log_path, context, args.name)
+
+    @cached_property
+    def renderer(self):
+        # Scalar logging and evaluation do not need SMPL assets or an OpenGL context.
+        from musclesinaction.vis.renderer import Renderer
+
+        return Renderer(resolution=(1080, 1920), orig_img=True, wireframe=False)
 
     def perspective_projection(self, points, rotation, translation,
                             focal_length, camera_center):
