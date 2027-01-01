@@ -1,5 +1,4 @@
 import numpy as np
-import pdb
 import torch
 import musclesinaction.configs.args as args
 import musclesinaction.vis.logvis as logvis
@@ -86,6 +85,7 @@ class NearestNeighbor(object):
 
         return Ypred
 
+@torch.no_grad()
 def main(args, logger):
 
     logger.info()
@@ -132,6 +132,7 @@ def main(args, logger):
 
     device = torch.device(args.device)
     my_model.to(device)
+    my_model.eval()
 
 
 
@@ -152,7 +153,6 @@ def main(args, logger):
         emggroundtruth = data_retval['emg_values']
         emggroundtruth = emggroundtruth.to(device)
         cond = data_retval['condval'].to(device)
-        badcond = data_retval['condvalbad'].to(device)
         #bined_left_quad = bined_left_quad.to(self.device)-1
         skeleton = threedskeleton
         skeleton = skeleton.reshape(skeleton.shape[0],skeleton.shape[1],-1).to(device)
@@ -162,10 +162,8 @@ def main(args, logger):
         if args.modelname == 'transf':
             if args.predemg == 'True':
                 emg_output = my_model(skeleton,cond) 
-                emg_output_wrong_condition = my_model(skeleton, badcond)
             else:
                 pose_pred = my_model(emggroundtruth[:,:,:],cond)
-                pose_pred_wrong_condition = my_model(emggroundtruth[:,:,:],badcond)
         else:
             emg_output = my_model(torch.unsqueeze(skeleton.permute(0,2,1),dim=1),cond)
         #pdb.set_trace()
@@ -181,7 +179,6 @@ def main(args, logger):
     gtemg = np.concatenate(list_of_val_emg,axis=0)
     predemg = np.concatenate(list_of_pred_emg,axis=0)
     msel = torch.nn.MSELoss()
-    pdb.set_trace()
     print(torch.sqrt(msel(torch.tensor(gtemg),torch.tensor(predemg))))
 
     #list_of_results.append(msel(torch.tensor(ypred)*100,torch.tensor(np_val_emg)*100).numpy())
